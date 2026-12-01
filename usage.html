@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>使い方 | 予定追加君</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1a1a;--bg:#E4EAFF;--dot:rgba(60,70,150,.14);--pink:#FF5C8A;--blue:#4DA3FF;--green:#3DDC97;--yellow:#FFE14D;--paper:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;color:var(--ink);
+  padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:500;font-size:16px;line-height:1.7;
+  background-color:var(--bg);
+  background-image:radial-gradient(var(--dot) 2px,transparent 2px);background-size:22px 22px;
+}
+main{max-width:520px;margin:0 auto}
+header{text-align:center;margin:4px 0 22px}
+.logo{display:inline-block;font-weight:800;font-size:26px;background:var(--pink);color:#fff;padding:6px 22px;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);transform:rotate(-2deg)}
+.lead{margin:16px 0 0;font-weight:800;font-size:15px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:20px 18px;margin-bottom:22px}
+h2{margin:0 0 12px;font-size:19px;font-weight:800}
+h3{margin:18px 0 6px;font-size:16px;font-weight:800}
+p{margin:0 0 10px}
+.step{display:flex;gap:12px;margin:0 0 14px;align-items:flex-start}
+.num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--pink);color:#fff;border:3px solid var(--ink);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+.step.b .num{background:var(--blue)}
+.step.g .num{background:var(--green)}
+.step div{min-width:0}
+.step strong{display:block;font-weight:800}
+.note{background:#FFF8D6;border:2.5px dashed var(--ink);border-radius:14px;padding:10px 14px;font-size:14px;margin:12px 0 0}
+details{border:2.5px solid var(--ink);border-radius:14px;padding:10px 14px;margin:0 0 10px;background:#fff}
+summary{font-weight:800;cursor:pointer}
+details p{margin:10px 0 0;font-size:15px}
+.btn{display:block;text-align:center;text-decoration:none;color:#fff;background:var(--pink);font-weight:800;font-size:18px;border:3px solid var(--ink);border-radius:14px;padding:14px;box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:none}
+.pill{display:inline-block;background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-size:13px;font-weight:800}
+footer{text-align:center;font-size:12px;font-weight:800;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo">❓ 使い方</div>
+  <p class="lead">予定を入力して、LINEで送るだけ。<br>受け取った人は、タップでカレンダーに入れられます。</p>
+</header>
+
+<section class="card">
+  <h2>🧑 予定を作って送る人</h2>
+  <div class="step"><span class="num">1</span><div><strong>予定を入力する</strong>タイトル、日付、時間を入れます。場所とメモは空でもOKです。</div></div>
+  <div class="step b"><span class="num">2</span><div><strong>内容を確認する</strong>入力すると、下のカードに予定がそのまま表示されます。</div></div>
+  <div class="step g"><span class="num">3</span><div><strong>「共有する」を押す</strong>共有画面が開くので、LINEなどを選んで相手やグループに送ります。</div></div>
+
+  <h3>旅行など、複数日の予定</h3>
+  <p>「開始」に出発日、「終了」に帰る日を入れるだけです。「2泊3日」のように日数が表示されます。</p>
+
+  <h3>時間を決めない予定</h3>
+  <p>「終日」にチェックを入れると、日付だけの予定になります。</p>
+
+  <div class="note">自分のカレンダーにだけ入れたいときは「自分の予定に追加」を押してください。</div>
+</section>
+
+<section class="card">
+  <h2>📩 予定を受け取った人</h2>
+  <div class="step"><span class="num">1</span><div><strong>LINEで届いたファイルを開く</strong>「event.ics」というファイルが届きます。タップして開いてください。</div></div>
+  <div class="step b"><span class="num">2</span><div><strong>「カレンダーに追加」を押す</strong>予定の内容が表示されます。画面右上などの追加ボタンを押してください。</div></div>
+  <div class="step g"><span class="num">3</span><div><strong>カレンダーアプリで確認する</strong>日時と場所が入っていれば完了です。</div></div>
+
+  <div class="note">画面の見た目は、iPhoneのバージョンやLINEのバージョンで少し変わります。ファイルを開いても追加ボタンが出ないときは、共有ボタンから「カレンダー」を選んでみてください。</div>
+</section>
+
+<section class="card">
+  <h2>🤔 よくある質問</h2>
+
+  <details>
+    <summary>「ICS」って何ですか？</summary>
+    <p>カレンダーの予定を入れる専用ファイルの種類です。iPhone、Android、Googleカレンダー、Outlookなど、ほとんどのカレンダーで読み込めます。意識しなくて大丈夫です。</p>
+  </details>
+
+  <details>
+    <summary>受け取った人はアプリを入れる必要がありますか？</summary>
+    <p>いいえ。普通のカレンダーアプリがあれば、そのまま追加できます。</p>
+  </details>
+
+  <details>
+    <summary>Androidの人にも送れますか？</summary>
+    <p>送れます。ファイルをタップして、Googleカレンダーなどで開けば追加できます。</p>
+  </details>
+
+  <details>
+    <summary>「共有する」を押しても何も起きません</summary>
+    <p>ブラウザによっては共有に対応していないことがあります。iPhoneならSafariで開き直してみてください。それでもだめなときは、「自分の予定に追加」で自分のカレンダーに入れてから、カレンダーの共有機能で送る方法もあります。</p>
+  </details>
+
+  <details>
+    <summary>時間がズレて入りました</summary>
+    <p>このツールは日本時間で作成します。海外の時間で使いたい場合は、日本時間に換算して入力してください。</p>
+  </details>
+
+  <details>
+    <summary>送った後に予定を変更できますか？</summary>
+    <p>変更した予定は、新しいファイルとして作り直されます。受け取った人は、古い予定を消して新しいほうを追加する必要があります。</p>
+  </details>
+
+  <details>
+    <summary>入力した内容は保存されますか？</summary>
+    <p>保存も送信もされません。すべてお使いの端末の中だけで処理されています。</p>
+  </details>
+</section>
+
+<a class="btn" href="index.html">📅 予定を作る</a>
+
+<footer style="margin-top:22px"><span class="pill">予定追加君</span></footer>
+</main>
+</body>
+</html>
