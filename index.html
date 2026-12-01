@@ -5,25 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ICSメーカー">
-<title>ICSメーカー</title>
+<meta name="apple-mobile-web-app-title" content="予定追加君">
+<title>予定追加君</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1a1a1a;--yellow:#FFE14D;--pink:#FF5C8A;--blue:#4DA3FF;--green:#3DDC97;--paper:#fff}
+:root{--ink:#1a1a1a;--bg:#E4EAFF;--dot:rgba(60,70,150,.14);--pink:#FF5C8A;--blue:#4DA3FF;--green:#3DDC97;--yellow:#FFE14D;--paper:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{
   margin:0;color:var(--ink);
   padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
   font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:500;font-size:16px;line-height:1.6;
-  background-color:var(--yellow);
-  background-image:radial-gradient(rgba(0,0,0,.12) 2px,transparent 2px);background-size:22px 22px;
+  background-color:var(--bg);
+  background-image:radial-gradient(var(--dot) 2px,transparent 2px);background-size:22px 22px;
 }
 main{max-width:520px;margin:0 auto}
-header{text-align:center;margin:4px 0 22px}
+header{text-align:center;margin:4px 0 22px;position:relative}
 .logo{display:inline-block;font-weight:800;font-size:30px;letter-spacing:.02em;background:var(--pink);color:#fff;padding:6px 22px;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);transform:rotate(-2deg)}
 .sub{margin:14px 0 0;font-weight:800;font-size:14px}
+.help{display:inline-block;margin-top:12px;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;border:2.5px solid var(--ink);border-radius:999px;padding:4px 16px;box-shadow:3px 3px 0 var(--ink)}
+.help:active{transform:translate(3px,3px);box-shadow:none}
 .card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:20px 18px;margin-bottom:22px}
 .l{display:block;font-weight:800;font-size:14px;margin:18px 0 6px}
 .card>.l:first-child{margin-top:0}
@@ -33,7 +35,7 @@ input[type=text],input[type=date],input[type=time],select,textarea{
   transition:background .15s,box-shadow .15s;
 }
 select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 20px,calc(100% - 14px) 20px;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
-input:focus,select:focus,textarea:focus{background:#FFF8CC;box-shadow:3px 3px 0 var(--ink)}
+input:focus,select:focus,textarea:focus{background:#EEF3FF;box-shadow:3px 3px 0 var(--ink)}
 input:disabled{opacity:.35}
 .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
 .chk{display:flex;align-items:center;gap:10px;margin-top:18px;font-weight:800;cursor:pointer}
@@ -66,8 +68,9 @@ footer{text-align:center;font-size:12px;font-weight:800}
 <body>
 <main>
 <header>
-  <div class="logo">📅 ICSメーカー</div>
+  <div class="logo">📅 予定追加君</div>
   <p class="sub">予定を入れて送るだけ。みんなのカレンダーにポン!</p>
+  <a class="help" href="usage.html">❓ 使い方を見る</a>
 </header>
 
 <section class="card">
@@ -115,7 +118,7 @@ footer{text-align:center;font-size:12px;font-weight:800}
 
 <section class="card" style="margin-top:18px">
   <details>
-    <summary>ICSの中身を見る</summary>
+    <summary>ICSの中身を見る(上級者向け)</summary>
     <textarea id="out" readonly placeholder="ここにICSの中身が表示されます"></textarea>
   </details>
 </section>
@@ -181,8 +184,8 @@ function build(){
   if(!t){$('err').textContent='タイトルを入力してください';return null}
   if(!sd||!ed){$('err').textContent='開始日と終了日を入力してください';return null}
   if(ed<sd){$('err').textContent='終了日は開始日以降にしてください';return null}
-  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ics-maker//JP','CALSCALE:GREGORIAN','BEGIN:VEVENT'];
-  L.push('UID:'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'@ics-maker','DTSTAMP:'+utc(new Date()));
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//yotei-tsuika-kun//JP','CALSCALE:GREGORIAN','BEGIN:VEVENT'];
+  L.push('UID:'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'@yotei-tsuika-kun','DTSTAMP:'+utc(new Date()));
   if(all){
     var a=ed.split('-'),nx=new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+1));
     L.push('DTSTART;VALUE=DATE:'+sd.replace(/-/g,''),'DTEND;VALUE=DATE:'+nx.getUTCFullYear()+p2(nx.getUTCMonth()+1)+p2(nx.getUTCDate()));
