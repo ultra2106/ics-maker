@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICS作成ツール</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--sub:#666;--bd:#d0d0d0;--ac:#185FA5;--err:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--fg:#f0f0f0;--sub:#9a9a9a;--bd:#444;--ac:#6aa9e9;--err:#ff6b5e}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:16px;line-height:1.6}
+main{max-width:520px;margin:0 auto}
+h1{font-size:20px;font-weight:500;margin:0 0 16px}
+label{display:block;font-size:14px;color:var(--sub);margin:14px 0 4px}
+input,select,textarea,button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--bd);border-radius:8px;padding:9px 10px;width:100%}
+input[type=checkbox]{width:auto;margin-right:6px}
+.row{display:flex;gap:8px;align-items:center}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.btns button{flex:1;min-width:110px;cursor:pointer}
+button.main{background:var(--ac);border-color:var(--ac);color:#fff}
+textarea#out{font-family:ui-monospace,Menlo,monospace;font-size:12px;height:180px}
+#err{color:var(--err);font-size:14px;min-height:20px;margin:10px 0 0}
+#msg{color:var(--sub);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>ICS作成ツール</h1>
+
+<label for="t">タイトル</label>
+<input id="t" type="text" placeholder="忘年会">
+
+<label for="d">日付</label>
+<input id="d" type="date">
+
+<label>時間</label>
+<div class="row"><input id="s" type="time" value="19:00"><span>〜</span><input id="e" type="time" value="21:00"></div>
+
+<label><input id="ad" type="checkbox">終日の予定にする</label>
+
+<label for="l">場所</label>
+<input id="l" type="text" placeholder="渋谷 〇〇居酒屋">
+
+<label for="m">メモ</label>
+<textarea id="m" rows="2" placeholder="会費4000円"></textarea>
+
+<label for="a">通知</label>
+<select id="a"><option value="">なし</option><option value="PT30M">30分前</option><option value="PT1H">1時間前</option><option value="P1D">1日前</option></select>
+
+<p id="err"></p>
+<div class="btns">
+<button id="sh" class="main">共有(LINEなど)</button>
+<button id="dl">ダウンロード</button>
+<button id="cp">コピー</button>
+</div>
+<textarea id="out" readonly placeholder="ここにICSの中身が表示されます"></textarea>
+<p id="msg"></p>
+</main>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var n=new Date();
+$('d').value=n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate());
+function p2(x){return String(x).padStart(2,'0')}
+function esc(s){return s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function utc(d){return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())+'T'+p2(d.getUTCHours())+p2(d.getUTCMinutes())+'00Z'}
+function jst(ds,ts){var a=ds.split('-'),b=ts.split(':');return new Date(Date.UTC(+a[0],+a[1]-1,+a[2],+b[0]-9,+b[1]))}
+function fold(line){var o=[],enc=new TextEncoder(),cur='',len=0;for(var ch of line){var l=enc.encode(ch).length;if(len+l>73){o.push(cur);cur=' '+ch;len=1+l}else{cur+=ch;len+=l}}o.push(cur);return o.join('\r\n')}
+
+function build(){
+  $('err').textContent='';
+  var t=$('t').value.trim(),d=$('d').value,s=$('s').value,e=$('e').value,all=$('ad').checked;
+  if(!t){$('err').textContent='タイトルを入力してください';return null}
+  if(!d){$('err').textContent='日付を入力してください';return null}
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ics-maker//JP','CALSCALE:GREGORIAN','BEGIN:VEVENT'];
+  L.push('UID:'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'@ics-maker','DTSTAMP:'+utc(new Date()));
+  if(all){
+    var a=d.split('-'),nx=new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+1));
+    L.push('DTSTART;VALUE=DATE:'+a.join(''),'DTEND;VALUE=DATE:'+nx.getUTCFullYear()+p2(nx.getUTCMonth()+1)+p2(nx.getUTCDate()));
+  }else{
+    if(!s||!e){$('err').textContent='開始と終了の時間を入力してください';return null}
+    var st=jst(d,s),en=jst(d,e);
+    if(en<=st){$('err').textContent='終了は開始より後にしてください';return null}
+    L.push('DTSTART:'+utc(st),'DTEND:'+utc(en));
+  }
+  L.push('SUMMARY:'+esc(t));
+  if($('l').value.trim())L.push('LOCATION:'+esc($('l').value.trim()));
+  if($('m').value.trim())L.push('DESCRIPTION:'+esc($('m').value.trim()));
+  if($('a').value)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(t),'TRIGGER:-'+$('a').value,'END:VALARM');
+  L.push('END:VEVENT','END:VCALENDAR');
+  return L.map(fold).join('\r\n')+'\r\n';
+}
+function make(){var r=build();if(r){$('out').value=r;$('msg').textContent=''}return r}
+function mkFile(r){return new File([r],'event.ics',{type:'text/calendar'})}
+
+$('dl').onclick=function(){
+  var r=make();if(!r)return;
+  var u=URL.createObjectURL(new Blob([r],{type:'text/calendar;charset=utf-8'}));
+  var a=document.createElement('a');a.href=u;a.download='event.ics';document.body.appendChild(a);a.click();a.remove();
+  $('msg').textContent='ダウンロードしました';
+};
+$('cp').onclick=function(){
+  var r=make();if(!r)return;
+  navigator.clipboard.writeText(r).then(function(){$('msg').textContent='コピーしました'},function(){$('out').select();$('msg').textContent='枠内を選択してコピーしてください'});
+};
+$('sh').onclick=function(){
+  var r=make();if(!r)return;
+  var f=mkFile(r);
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    navigator.share({files:[f],title:$('t').value}).catch(function(){});
+  }else{
+    $('msg').textContent='この端末は共有に非対応です。ダウンロードを使ってください';
+  }
+};
+</script>
+</body>
+</html>
